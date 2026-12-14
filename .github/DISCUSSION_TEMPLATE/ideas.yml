@@ -1,0 +1,11 @@
+title: "[App] "
+labels: [idea]
+body:
+  - type: dropdown
+    id: app
+    attributes: {label: "App", options: [ClusterForge, Media platform, Vault-X, Homepage, cssthema, Pentest interface, ModLab, Other / New project]}
+    validations: {required: true}
+  - type: textarea
+    id: idea
+    attributes: {label: "Idea / Idee", description: "What problem does it solve? Could it be a plugin?"}
+    validations: {required: true}

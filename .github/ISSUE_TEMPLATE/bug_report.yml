@@ -1,0 +1,30 @@
+name: 🐞 Bug report
+description: Something does not work as expected / Iets werkt niet zoals verwacht
+labels: [bug, triage]
+body:
+  - type: input
+    id: version
+    attributes: {label: Version / Versie, placeholder: "v1.2.3"}
+    validations: {required: true}
+  - type: dropdown
+    id: install
+    attributes:
+      label: Install method / Installatie
+      options: [Docker compose, Docker run, ClusterForge, Other / Anders]
+    validations: {required: true}
+  - type: textarea
+    id: what
+    attributes: {label: "What happened? / Wat gebeurde er?", description: "Steps to reproduce + expected result"}
+    validations: {required: true}
+  - type: textarea
+    id: logs
+    attributes: {label: "Logs", description: "Remove passwords, tokens and IP addresses first!", render: text}
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues / Ik zocht in bestaande issues
+          required: true
+        - label: This is not a security vulnerability / Dit is geen kwetsbaarheid
+          required: true

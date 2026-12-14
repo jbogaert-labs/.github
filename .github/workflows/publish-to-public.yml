@@ -1,0 +1,124 @@
+# Herbruikbaar: vanuit een PRIVATE dev-repo een schone release naar de publieke org-repo zetten.
+# Aanroepen vanuit dev-repo: zie voorbeeld-dev-repo/.github/workflows/publiceer.yml
+# Standaard DRY-RUN: er wordt niets gepusht, je krijgt een artifact + rapport om na te kijken.
+name: Publish release to public repo
+
+on:
+  workflow_call:
+    inputs:
+      version:        {type: string, required: true,  description: "Semver zonder v, bv 1.4.0"}
+      public_repo:    {type: string, required: true,  description: "org/naam, bv jbogaert-labs/vault-x"}
+      dry_run:        {type: boolean, default: true}
+      blocked_patterns:
+        type: string
+        default: '(^|[^0-9])(10\.[0-9]{1,3}|192\.168|172\.(1[6-9]|2[0-9]|3[01]))\.[0-9]{1,3}\.[0-9]{1,3}|jbogaert\.be|pikaosz4|Jonasz1996'
+        description: "Extended regex; treffers buiten .release-allow laten de release falen"
+    secrets:
+      RELEASE_APP_PRIVATE_KEY: {required: false}
+    # vars.RELEASE_APP_ID komt uit de dev-repo (Settings > Variables)
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout dev repo
+        uses: actions/checkout@v5
+        with: {fetch-depth: 1}
+
+      - name: Check version + changelog
+        env: {V: "${{ inputs.version }}"}
+        run: |
+          [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || { echo "::error::Geen geldige semver: $V"; exit 1; }
+          test -f CHANGELOG.md || { echo "::error::CHANGELOG.md ontbreekt"; exit 1; }
+          awk -v v="$V" '$0 ~ "^## \\[?"v"\\]?" {f=1; next} /^## /{if(f) exit} f' CHANGELOG.md > /tmp/notes.md
+          [ -s /tmp/notes.md ] || { echo "::error::Geen sectie '## [$V]' in CHANGELOG.md"; exit 1; }
+          for f in README.md LICENSE; do test -f "$f" || { echo "::error::$f ontbreekt"; exit 1; }; done
+
+      - name: Build clean export (.publicignore)
+        run: |
+          mkdir -p /tmp/export
+          # Altijd weg: git, AI-/sessiebestanden, env-bestanden, dev-workflows
+          cat > /tmp/always-exclude <<'X'
+          .git/
+          .claude/
+          CLAUDE.md
+          .env
+          .env.*
+          *.pem
+          *.key
+          .github/workflows/
+          .github/public-workflows/
+          .publicignore
+          .release-allow
+          X
+          sed -i 's/^ *//' /tmp/always-exclude
+          touch .publicignore
+          rsync -a --exclude-from=/tmp/always-exclude --exclude-from=.publicignore ./ /tmp/export/
+          # Publieke workflows (bv release.yml die GHCR + Pages bouwt) worden de echte workflows
+          if [ -d .github/public-workflows ]; then
+            mkdir -p /tmp/export/.github/workflows
+            cp -a .github/public-workflows/. /tmp/export/.github/workflows/
+          fi
+
+      - name: Leak scan (gitleaks + interne adressen)
+        env: {PAT: "${{ inputs.blocked_patterns }}"}
+        run: |
+          GL=8.28.0
+          curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/v${GL}/gitleaks_${GL}_linux_x64.tar.gz" | tar xz gitleaks
+          ./gitleaks dir /tmp/export --redact --no-banner --exit-code 1 || { echo "::error::gitleaks vond mogelijke geheimen"; exit 1; }
+          grep -rnIE "$PAT" /tmp/export > /tmp/hits.txt || true
+          if [ -f .release-allow ]; then grep -vEf .release-allow /tmp/hits.txt > /tmp/hits2.txt || true; mv /tmp/hits2.txt /tmp/hits.txt; fi
+          if [ -s /tmp/hits.txt ]; then
+            echo "::error::Interne IP's/hostnamen gevonden (pas aan of zet regex in .release-allow):"
+            head -50 /tmp/hits.txt; exit 1
+          fi
+          echo "Leak scan schoon ✔"
+
+      - name: Upload export for review (dry run)
+        if: ${{ inputs.dry_run }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-export-v${{ inputs.version }}
+          path: |
+            /tmp/export
+            /tmp/notes.md
+          retention-days: 7
+
+      - name: Split owner/repo
+        if: ${{ !inputs.dry_run }}
+        id: tgt
+        env: {R: "${{ inputs.public_repo }}"}
+        run: echo "owner=${R%%/*}" >> "$GITHUB_OUTPUT"; echo "name=${R#*/}" >> "$GITHUB_OUTPUT"
+
+      - name: Get org app token
+        if: ${{ !inputs.dry_run }}
+        id: app
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          owner: ${{ steps.tgt.outputs.owner }}
+          repositories: ${{ steps.tgt.outputs.name }}
+
+      - name: Push release commit + tag to public repo
+        if: ${{ !inputs.dry_run }}
+        env:
+          TOKEN: ${{ steps.app.outputs.token }}
+          REPO: ${{ inputs.public_repo }}
+          V: ${{ inputs.version }}
+        run: |
+          git clone "https://x-access-token:${TOKEN}@github.com/${REPO}.git" /tmp/public
+          cd /tmp/public
+          if git ls-remote --tags origin "v$V" | grep -q .; then echo "::error::Tag v$V bestaat al in $REPO"; exit 1; fi
+          rsync -a --delete --exclude .git/ /tmp/export/ ./
+          # Commits op naam van Jonas (GitHub-noreply-adres), zodat de repo zijn werk toont
+          git config user.name  "Jonas Bogaert"
+          git config user.email "122157648+Jonasz1996@users.noreply.github.com"
+          git add -A
+          git commit -m "Release v$V" -F /tmp/notes.md || git commit --allow-empty -m "Release v$V"
+          git tag -a "v$V" -F /tmp/notes.md
+          git push origin HEAD "v$V"
+          echo "### Gepubliceerd: $REPO v$V" >> "$GITHUB_STEP_SUMMARY"

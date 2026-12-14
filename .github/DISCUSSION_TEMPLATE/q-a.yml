@@ -1,0 +1,16 @@
+title: "[App] "
+labels: [question]
+body:
+  - type: markdown
+    attributes: {value: "Ask in English or Dutch. / Vragen mogen in het Engels of Nederlands."}
+  - type: dropdown
+    id: app
+    attributes: {label: "App", options: [ClusterForge, Media platform, Vault-X, Homepage, cssthema, Pentest interface, ModLab, Other]}
+    validations: {required: true}
+  - type: input
+    id: version
+    attributes: {label: "Version / Versie", placeholder: "v1.0.0"}
+  - type: textarea
+    id: question
+    attributes: {label: "Question / Vraag", description: "What did you try? Remove passwords and IP addresses."}
+    validations: {required: true}

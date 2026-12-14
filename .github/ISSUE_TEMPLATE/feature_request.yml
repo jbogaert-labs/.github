@@ -1,0 +1,16 @@
+name: 💡 Feature request
+description: Suggest an idea or plugin / Stel een idee of plugin voor
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes: {label: "Problem / Probleem", description: "What are you trying to do?"}
+    validations: {required: true}
+  - type: textarea
+    id: solution
+    attributes: {label: "Proposed solution / Voorstel"}
+  - type: dropdown
+    id: plugin
+    attributes:
+      label: Could this be a plugin? / Kan dit een plugin zijn?
+      options: ["Yes / Ja", "No / Nee", "Not sure / Weet niet"]
