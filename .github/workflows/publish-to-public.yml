@@ -68,7 +68,7 @@ jobs:
         run: |
           GL=8.28.0
           curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/v${GL}/gitleaks_${GL}_linux_x64.tar.gz" | tar xz gitleaks
-          ./gitleaks dir /tmp/export --redact --no-banner --exit-code 1 || { echo "::error::gitleaks vond mogelijke geheimen"; exit 1; }
+          ./gitleaks dir /tmp/export --redact --verbose --no-banner --exit-code 1 || { echo "::error::gitleaks vond mogelijke geheimen"; exit 1; }
           rc=0; grep -rnIE "$PAT" /tmp/export > /tmp/hits.txt || rc=$?
           [ "$rc" -le 1 ] || { echo "::error::blocked_patterns is geen geldige regex (grep exit $rc)"; exit 1; }
           if [ -f .release-allow ]; then
