@@ -69,8 +69,17 @@ jobs:
           GL=8.28.0
           curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/v${GL}/gitleaks_${GL}_linux_x64.tar.gz" | tar xz gitleaks
           ./gitleaks dir /tmp/export --redact --no-banner --exit-code 1 || { echo "::error::gitleaks vond mogelijke geheimen"; exit 1; }
-          grep -rnIE "$PAT" /tmp/export > /tmp/hits.txt || true
-          if [ -f .release-allow ]; then grep -vEf .release-allow /tmp/hits.txt > /tmp/hits2.txt || true; mv /tmp/hits2.txt /tmp/hits.txt; fi
+          rc=0; grep -rnIE "$PAT" /tmp/export > /tmp/hits.txt || rc=$?
+          [ "$rc" -le 1 ] || { echo "::error::blocked_patterns is geen geldige regex (grep exit $rc)"; exit 1; }
+          if [ -f .release-allow ]; then
+            # commentaar en lege regels weg: een lege regel zou ALLES toelaten
+            grep -vE '^[[:space:]]*(#|$)' .release-allow > /tmp/allow.txt || true
+            if [ -s /tmp/allow.txt ]; then
+              rc=0; grep -vEf /tmp/allow.txt /tmp/hits.txt > /tmp/hits2.txt || rc=$?
+              [ "$rc" -le 1 ] || { echo "::error::.release-allow bevat een ongeldige regex (grep exit $rc) — scan afgebroken"; exit 1; }
+              mv /tmp/hits2.txt /tmp/hits.txt
+            fi
+          fi
           if [ -s /tmp/hits.txt ]; then
             echo "::error::Interne IP's/hostnamen gevonden (pas aan of zet regex in .release-allow):"
             head -50 /tmp/hits.txt; exit 1
