@@ -9,14 +9,14 @@ that keep working on their own (local login always works, SSO is an optional ext
 
 ## Projects
 
-| Project | What it does | Status |
-|---|---|---|
-| **ClusterForge** | Homelab manager: clusters, HA, updates, backups and monitoring for your nodes | coming soon |
-| **Media platform** | Fast self-hosted files, photos and media with plugins | coming soon |
-| **Vault-X** | Password vault with browser extension, autofill and SSO overview | coming soon |
-| **Homepage** | Dashboard for all your services with live status tiles | coming soon |
-| **cssthema** | One theme for all your self-hosted web apps | coming soon |
-| **Pentest interface** | Orchestrated, scoped security testing of your own servers | coming soon |
+| Project | What it does | 
+|---|---|
+| **ClusterForge** | Homelab manager: clusters, HA, updates, backups and monitoring for your nodes | 
+| **Media platform** | Fast self-hosted files, photos and media with plugins | 
+| **Vault-X** | Password vault with browser extension, autofill and SSO overview | 
+| **Homepage** | Dashboard for all your services with live status tiles | 
+| **cssthema** | One theme for all your self-hosted web apps | 
+| **Pentest interface** | Orchestrated, scoped security testing of your own servers | 
 
 All apps: English and Dutch UI, Docker images on GHCR, semantic versioning, changelog,
 docs on GitHub Pages, telemetry strictly opt-in.
