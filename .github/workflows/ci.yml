@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  pull_request:
+  push: {branches: [main]}
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with: {python-version: "3.12"}
+      - run: python3 -m unittest discover -s checks -v
+
+  # The reusable workflow, run on this repository with the script from this commit.
+  repo-checks:
+    uses: ./.github/workflows/repo-checks.yml
+    with:
+      checks_ref: ${{ github.event.pull_request.head.sha || github.sha }}
+    secrets:
+      OWN_NAMES: ${{ secrets.OWN_NAMES }}

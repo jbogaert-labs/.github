@@ -1,0 +1,62 @@
+# Reusable checks for every project. How to call it: checks/README.md
+name: Repository checks
+
+on:
+  workflow_call:
+    inputs:
+      language:        {type: boolean, default: true, description: "Dutch text in the English locale files and documents"}
+      links:           {type: boolean, default: true, description: "Dead links in Markdown files"}
+      external_links:  {type: boolean, default: true, description: "Also request links to other sites (only 404 and 410 fail)"}
+      names:           {type: boolean, default: true, description: "Own names and private addresses"}
+      locales:         {type: string, default: "", description: "Globs of English locale files, one per line (default: the usual places)"}
+      screen_texts:    {type: string, default: "", description: "Artifact with the visible text of the English screens, one .txt per screen"}
+      checks_ref:      {type: string, default: "main", description: "Version of the check script"}
+    secrets:
+      OWN_NAMES:       {required: false, description: "Names that may not be public, one regular expression per line"}
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with: {persist-credentials: false}
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          repository: jbogaert-labs/.github
+          ref: ${{ inputs.checks_ref }}
+          path: .repo-checks
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with: {python-version: "3.12"}
+      - if: ${{ inputs.language && inputs.screen_texts != '' }}
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: ${{ inputs.screen_texts }}
+          path: ${{ runner.temp }}/screen-texts
+
+      - name: Language
+        if: ${{ inputs.language }}
+        env:
+          LOCALES: ${{ inputs.locales }}
+          SCREENS: ${{ inputs.screen_texts != '' && format('{0}/screen-texts', runner.temp) || '' }}
+        run: |
+          args=()
+          while IFS= read -r glob; do [ -z "$glob" ] || args+=(--locale "$glob"); done <<< "$LOCALES"
+          [ -z "$SCREENS" ] || args+=(--text-dir "$SCREENS")
+          python3 .repo-checks/checks/repo_checks.py language "${args[@]}"
+
+      - name: Links
+        if: ${{ !cancelled() && inputs.links }}
+        env: {EXTERNAL: "${{ inputs.external_links }}"}
+        run: |
+          args=(); [ "$EXTERNAL" != true ] || args+=(--external)
+          python3 .repo-checks/checks/repo_checks.py links "${args[@]}"
+
+      - name: Own names and private addresses
+        if: ${{ !cancelled() && inputs.names }}
+        env: {OWN_NAMES: "${{ secrets.OWN_NAMES }}"}
+        run: python3 .repo-checks/checks/repo_checks.py names
