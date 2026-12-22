@@ -2,13 +2,20 @@ name: CI
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, closed]
   push: {branches: [main]}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
 
 jobs:
   tests:
+    if: github.event.action != 'closed'
+    timeout-minutes: 5
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -19,6 +26,7 @@ jobs:
 
   # The reusable workflow, run on this repository with the script from this commit.
   repo-checks:
+    if: github.event.action != 'closed'
     uses: ./.github/workflows/repo-checks.yml
     with:
       checks_ref: ${{ github.event.pull_request.head.sha || github.sha }}

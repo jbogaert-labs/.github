@@ -6,6 +6,8 @@ One reusable workflow for all projects. It finds:
 - **Dead links** in Markdown files: missing files, missing headings and external pages that answer 404 or 410.
 - **Own names and private addresses** that do not belong in a public repository.
 
+How to keep the shared CI queue short: [ci.md](ci.md).
+
 ## Use it in a project
 
 ```yaml
@@ -13,11 +15,16 @@ One reusable workflow for all projects. It finds:
 name: Repository checks
 on:
   pull_request:
+    types: [opened, synchronize, reopened, closed]
   push: {branches: [main]}
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
   checks:
+    if: github.event.action != 'closed'
     uses: jbogaert-labs/.github/.github/workflows/repo-checks.yml@main
     secrets:
       OWN_NAMES: ${{ secrets.OWN_NAMES }}
