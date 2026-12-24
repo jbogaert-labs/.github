@@ -5,7 +5,7 @@ body:
     attributes: {value: "Ask in English or Dutch. / Vragen mogen in het Engels of Nederlands."}
   - type: dropdown
     id: app
-    attributes: {label: "App", options: [ClusterForge, Media platform, Vault-X, Homepage, cssthema, Pentest interface, ModLab, Other]}
+    attributes: {label: "App", options: [ClusterForge, HomeCloud-X, Vault-X, LabBeacon, LookForge, LabStrike, ModLab, LabSentry, HomeNeuron, Other]}
     validations: {required: true}
   - type: input
     id: version

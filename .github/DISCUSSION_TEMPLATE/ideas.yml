@@ -3,7 +3,7 @@ labels: [idea]
 body:
   - type: dropdown
     id: app
-    attributes: {label: "App", options: [ClusterForge, Media platform, Vault-X, Homepage, cssthema, Pentest interface, ModLab, Other / New project]}
+    attributes: {label: "App", options: [ClusterForge, HomeCloud-X, Vault-X, LabBeacon, LookForge, LabStrike, ModLab, LabSentry, HomeNeuron, Other / New project]}
     validations: {required: true}
   - type: textarea
     id: idea
