@@ -12,14 +12,14 @@ that keep working on their own (local login always works, SSO is an optional ext
 | Project | What it does | Docs |
 |---|---|---|
 | [**ClusterForge**](https://github.com/jbogaert-labs/clusterforge) | Homelab manager: clusters, HA, updates, backups and monitoring for your nodes | [Docs](https://docs.jbogaert.be/clusterforge/) |
-| [**HomeCloud-X**](https://github.com/jbogaert-labs/media) | Fast self-hosted files, office, photos and media with plugins | [Docs](https://docs.jbogaert.be/media/) |
+| [**HomeCloud-X**](https://github.com/jbogaert-labs/homecloud-x) | Fast self-hosted files, office, photos and media with plugins | [Docs](https://docs.jbogaert.be/homecloud-x/) |
 | [**Vault-X**](https://github.com/jbogaert-labs/vaultx) | Password vault that works with the Bitwarden apps, with autofill and an SSO overview | [Docs](https://docs.jbogaert.be/vaultx/) |
-| [**LabBeacon**](https://github.com/jbogaert-labs/homepage) | Dashboard for all your services with live status tiles | [Docs](https://docs.jbogaert.be/homepage/) |
-| [**LookForge**](https://github.com/jbogaert-labs/cssthema) | One theme for all your self-hosted web apps | [Docs](https://docs.jbogaert.be/cssthema/) |
-| [**LabStrike**](https://github.com/jbogaert-labs/pentest) | Orchestrated, scoped security testing of your own servers | [Docs](https://docs.jbogaert.be/pentest/) |
-| [**LabSentry**](https://github.com/jbogaert-labs/aiverslag) | Local AI security analyst for your OPNsense network | [Docs](https://docs.jbogaert.be/aiverslag/) |
+| [**LabBeacon**](https://github.com/jbogaert-labs/labbeacon) | Dashboard for all your services with live status tiles | [Docs](https://docs.jbogaert.be/labbeacon/) |
+| [**LookForge**](https://github.com/jbogaert-labs/lookforge) | One theme for all your self-hosted web apps | [Docs](https://docs.jbogaert.be/lookforge/) |
+| [**LabStrike**](https://github.com/jbogaert-labs/labstrike) | Orchestrated, scoped security testing of your own servers | [Docs](https://docs.jbogaert.be/labstrike/) |
+| [**LabSentry**](https://github.com/jbogaert-labs/labsentry) | Local AI security analyst for your OPNsense network | [Docs](https://docs.jbogaert.be/labsentry/) |
 | [**ModLab**](https://github.com/jbogaert-labs/modlab) | Modding workbench for Forza Horizon 6: engine sounds, handling, textures and mod health, with automatic backups | [Docs](https://docs.jbogaert.be/modlab/) |
-| [**HomeNeuron**](https://github.com/jbogaert-labs/lokale-ai) | Web interface to run and manage local AI models on your own hardware | [Docs](https://docs.jbogaert.be/lokale-ai/) |
+| [**HomeNeuron**](https://github.com/jbogaert-labs/homeneuron) | Web interface to run and manage local AI models on your own hardware | [Docs](https://docs.jbogaert.be/homeneuron/) |
 
 All apps: English and Dutch UI, Docker images on GHCR (LabSentry: native installer), semantic versioning, changelog,
 docs on GitHub Pages, telemetry strictly opt-in.
